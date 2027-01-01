@@ -1,6 +1,5 @@
 package me.yluo.ruisiapp.database;
 
-import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -242,13 +241,10 @@ public class MyDB {
     // 分区浏览记录，提取出最常浏览
     public void addVisitFormLog(int fid) {
         getDb();
-        ContentValues cv = new ContentValues();
-        cv.put("count", "count + 1");
-        int rowAffect = this.db.update(MyDB.TABLE_FORUM_READ_COUNT, cv, "fid=?", new String[]{String.valueOf(fid)});
-        if (rowAffect == 0) {
-            String sql2 = "REPLACE INTO " + MyDB.TABLE_FORUM_READ_COUNT + "(fid,count,time) values(?,1,CURRENT_TIMESTAMP)";
-            this.db.execSQL(sql2, new Object[]{fid});
-        }
+        String sql = "REPLACE INTO " + TABLE_FORUM_READ_COUNT + " (fid,count,time)"
+                + " VALUES(?,COALESCE((SELECT count FROM " + TABLE_FORUM_READ_COUNT
+                + " WHERE fid=?),0) + 1,CURRENT_TIMESTAMP)";
+        this.db.execSQL(sql, new Object[]{fid, fid});
         this.db.close();
     }
 
